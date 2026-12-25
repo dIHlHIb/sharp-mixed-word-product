@@ -1,0 +1,224 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.9in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,xcolor}
+\definecolor{ink}{HTML}{152438}
+\definecolor{sea}{HTML}{006762}
+\definecolor{ice}{HTML}{ECF6F4}
+\pagestyle{myheadings}
+\markright{\textsf{dIHlHIb \quad Mixed-word multiplication}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\heading}[1]{{\LARGE\bfseries #1\par}\medskip}
+\newcommand{\titleline}[1]{{\huge\bfseries #1\par}}
+\newcommand{\byline}{{\color{sea}\large\sffamily\bfseries dIHlHIb\par}\medskip}
+\newcommand{\minor}[1]{\smallskip{\color{sea}\sffamily\bfseries #1\par}\nopagebreak}
+\newcommand{\eq}[1]{\[#1\]}
+\newcommand{\key}[1]{\[\colorbox{ice}{\strut\quad\color{sea}$\displaystyle #1$\quad}\]}
+\newcommand{\smallnote}[1]{{\small #1\par}}
+\newcommand{\gap}{\medskip}
+\pdfinfo{/Title (A sharp error bound for the double-word by triple-word product) /Author (dIHlHIb)}
+\begin{document}
+\color{ink}
+\titleline{A sharp error bound for the double-word}
+\titleline{by triple-word product}
+\byline
+\minor{Question}
+What is the least constant valid at every binary precision $p\ge6$ for the accurate mixed product in Algorithm 11 of [1]? Theorem 8 of [1] gives $10.5+39u$ in units of $u^3$, where $u=2^{-p}$. Its proof is omitted. The same article gives a binary64 example already within about two millionths of 10 and leaves the tightness of the estimate open.
+
+\minor{Result}
+Let $P$ be the exact product of the two input sums and $R$ the exact sum of the three returned words. For each precision let $E_p$ be the supremum of $|P-R|/(|P|u^3)$ over admissible inputs with $P\ne0$. Then
+
+\key{ |P-R| < (10-\sqrt{u})u^3|P|,\qquad 10-E_p=\Theta(\sqrt{u}). }
+In particular the least constant uniform in precision is exactly 10. The strict inequality is pointwise. Taking a supremum only gives $E_p\le10-\sqrt{u}$. The matching rate requires a family at every sufficiently large precision, including both parities.
+
+\minor{Why the extreme case is constrained}
+There are five losses. A product is omitted, three expressions are rounded, and the last compression keeps only two tail words. When the rounded terms are large, all the intermediate words lie on a grid coarse enough to make this last truncation exact. The problem then reduces to whether the other four losses can simultaneously approach their separate limits.
+
+Near the smallest possible denominator, the low words have integer coordinates with almost no freedom in their parity. A large error in one fused operation requires proximity to a midpoint. The last addition forces a second congruence. Together these conditions force a loss of order at least $\sqrt{u}$ from the limiting coefficient.
+
+\minor{Scope and review}
+The result concerns the precise operation sequence below, with nearest-even rounding, fused operations and unrestricted exponents. Algorithm 12 uses a shorter final sum and is outside the result.
+
+\smallnote{This work used AI heavily in the derivation, checking and writing. It has had two independent AI reviews that re-derived the proof. The first also rewrote the text and the programs. It has had no human review and no journal review.}
+\newpage
+\heading{1.  The arithmetic being bounded}
+\minor{Numbers and rounding}
+Every word is zero or a signed binary number with at most $p$ significant bits. Write $U(z)$ for the largest power of two at most $|z|$ when $z\ne0$, and set $U(0)=0$. Put $q=2^p$, $u=1/q$, $s=\sqrt{u}$. Rounding $F$ chooses the nearest word, taking the even significand at a tie. Thus
+
+\eq{|z-F(z)|\le uU(z)\le uU(F(z)).}
+The mesh in the binade starting at $U(z)$ is $2uU(z)$. Immediately below a power of two the mesh is half as large. This proves the inequalities even at a carry. Rounding is odd, monotone and commutes with scaling by powers of two. A multiple of a binary power stays a multiple after rounding, since it is either representable or rounded on a coarser grid.
+
+\minor{Inputs}
+For $x=(X,l)$ and $y=(Y,m,n)$ the conditions in Definitions 1, 4 and 5 of [1] are
+
+\eq{F(X+l)=X,\qquad |m|<2uU(Y),\qquad |n|<2uU(m).}
+A zero predecessor requires a zero suffix in these last two tests. Interleaved zeros have a separate definition in [1]. No rounding identity for the triple is required. Either zero operand gives exact zero throughout. For nonzero operands, change signs and scale each operand separately to put $1\le X,Y\le2-2u$. These transformations preserve zero tests, midpoints and the error ratio.
+
+Now $|l|\le u$, with equality possible only on the even side of a midpoint. At $X=1$ the lower endpoint is $-u/2$. Consequently $X+l\ge1-u/2$. The largest word strictly below $2u$ is $2u-2u^2$. Therefore
+
+\eq{|m|\le(2-2u)u,\qquad |n|\le(2-2u)u^2,\qquad |m|+|n|<2u.}
+\minor{Exact transforms}
+Let $S(a,b)$ return $h=F(a+b)$ and $a+b-h$. In Algorithm 2 of [1] the operations after $h$ are $a'=F(h-b)$, $b'=F(h-a')$ and $F(F(a-a')+F(b-b'))$. We use the error-free sum theorem stated there, which requires no size ordering. A shorter transform may be used only where exactness is justified.
+
+Let $M(a,b)$ return $h=F(ab)$ and $F(ab-h)$ with one fused rounding in the latter. The residual is exact. Scaling each nonzero factor to $[1,2)$ in magnitude makes the product a multiple of $4u^2$ with residual at most $2u$, hence representable. Scaling back preserves this fact.
+
+\newpage
+\heading{2.  The five losses}
+\minor{An expanded form of Algorithm 11}
+Use the following order. Each occurrence of $F$ enclosing a product and a sum denotes one fused operation. The first three transforms and the next two sums account exactly for the leading product and both first cross products.
+
+\eq{(H,L)=M(X,Y),\quad (A,a)=M(X,m),\quad (B,b)=M(l,Y),}
+\eq{(w,d)=S(A,B),\qquad (v,t)=S(L,w).}
+The three individual roundings outside the transforms are
+
+\key{ C=F(lm+d),\qquad D=F(Xn+b),\qquad Z=F(D+a). }
+For the second reverse summation start with $C,Z$ and work towards $H$.
+
+\eq{(j,e_4)=S(C,Z),\quad (k,e_3)=S(t,j),\quad (i,e_2)=S(v,k),\quad (e_0,e_1)=S(H,i).}
+Set $r_0=e_0$. Compress the other four words by starting with carry $e_1$. For $e_2$ and then $e_3$, apply $S$ to the carry and that word. A nonzero remainder emits the head and becomes the new carry. A zero remainder emits nothing and leaves the head as carry. Finally emit both parts of $S$ on the carry and $e_4$. Take the first two emitted words as $r_1,r_2$ and let $T$ be the sum of the rest.
+
+\minor{Conservation of the exact sum}
+Write $P=(X+l)(Y+m+n)$ and $R=r_0+r_1+r_2$. Adding back the remainders of every exact transform gives
+
+\eq{P-R=ln+(lm+d-C)+(Xn+b-D)+(D+a-Z)+T.}
+Denote the magnitudes of the three parenthesized errors divided by $u^3$ by $c_C,c_D,c_Z$, respectively. The first loss costs at most $2-2u$ in those units.
+
+\minor{Sizes before compression}
+Since $|A|\le2Xu$ and $|B|\le Yu$ by monotonicity, $|A+B|<6u$. Hence $|d|\le4u^2$, $|w|\le6u$, $|L|\le2u$, $|v|\le8u$ and $|t|\le4u^2$. Also $|a|\le2u^2$ and $|b|\le u^2$ by the product binades. It follows successively that
+
+\eq{|C|\le6u^2,\quad |D|\le5u^2,\quad |Z|\le7u^2,\qquad c_C,c_D,c_Z\le4.}
+Each size cap here is representable. If $XY<3/2$, then $2X+Y\le2XY+1<4$. Thus $|d|\le2u^2$, $|lm+d|<4u^2$ and $|Xn+b|<4u^2$. In this range $c_C,c_D\le2$, even if the rounded value carries into the next binade.
+
+\newpage
+\heading{3.  What compression can discard}
+Set $G=1$ when $XY<3/2$ and $G=2$ otherwise. We will prove
+
+\key{|T|\le(3G/2)u^3,\qquad T=0\quad\mathrm{if}\quad \min(|C|,|Z|)\ge Gu^2.}
+\minor{The first emission}
+The previous bounds give $|j|\le13u^2$, $|k|\le17u^2$ and $|i|\le9u$. Thus $|e_4|\le8u^3$, $|e_3|\le16u^3$, $|e_2|\le8u^2$. Conservation gives
+
+\eq{|H+i-P|\le 8u^2+38u^3.}
+Here $P<(2-u)2$ and, if $G=1$, $P<3/2+6u+2u^2$. Also $P\ge(1-u/2)(1-2u)$. Hence $1/2<H+i<2G$ and $|e_1|\le Gu$.
+
+Before the first emission each carry update is exact. The sum producing that head has magnitude at most $Gu+8u^2+24u^3<2Gu$, so its remainder is at most $Gu^2$. If neither test emits, $T=0$. Otherwise the second emitted head comes from a sum bounded by $Gu^2+24u^3<2Gu^2$. Its remainder costs at most $Gu^3$. This is all that is lost unless both tests emit. In that case $T=f+e_4$ for the nonzero second remainder $f$.
+
+\minor{A common grid}
+Let $r=u\max(U(l),U(m))$. If $r=0$, all lower inputs vanish and the output is $(H,L,0)$. Otherwise the larger of $|A|,|B|$ is at least $r/u$. If the smaller is at least $r/(2u)$, both are multiples of $r$. If it is smaller, $|A+B|\ge r/(2u)$. Either way $w$ is a multiple of $r$. So are $H,L,v,t$, since $L$ is a multiple of $4u^2$ and $r\le u^2$.
+
+In units of $r$, the bounds for $|a|,|b|,|d|$ are $2,2,4$, respectively. Indeed $|A+B|\le8r/u$ and equality is exact. Also $|lm|\le2r$, $|Xn|\le4r$. Thus $|C|,|D|,|Z|,|j|$ are at most $6,6,8,14$ times $r$, respectively.
+
+When $j\ne0$, $2uU(j)\le r$ divides $H,v,t,j$ and thus $e_1,e_2,e_3$ and $f$. If both tests emit then $|e_4|\le uU(j)\le|f|/2$, proving the first bound. For $j=0$ we have $e_4=0$. In particular $|j|\ge Gu^2$ rules out two early emissions and gives $|T|\le Gu^3$.
+
+If both $|C|,|Z|\ge Gu^2$, then $r\ge Gu^2/8\ge2Gu^3$. All inputs of the reverse sweep are multiples of $2Gu^3$. Every second remainder is on this grid, yet bounded by $Gu^3$, so vanishes. This proves the second assertion.
+
+\newpage
+\heading{4.  Output and reduction to a small product}
+\minor{The returned words are nonoverlapping}
+We give details also for this property stated in [1]. A binary power divides a word if the quotient is integral. For each nonzero $e_h$, $2\le h\le4$, there is a binary power at least $2|e_h|$ dividing every earlier tail word. For $e_4$ use $2uU(j)$ as above. For $e_2$ use $2uU(i)$, which divides $H$ since $|i|\le9u$. For $e_3$ use $2uU(k)$, which divides $H$ and $v$. To see the latter claim, if $|t|\le16r$, then $|k|\le30r$ and $2uU(k)\le r$. Otherwise $|k|\le2|t|$ and $|t|\le uU(v)$ suffice. In each argument a zero rounded sum would have zero remainder.
+
+Now $|e_1|\le uU(e_0)$ and $U(e_0)\ge1/2$. Hence
+
+\eq{|r_1|\le(1+u)(uU(e_0)+8u^2+24u^3)<2uU(e_0).}
+If the first emission is final, the second word is just its remainder. Otherwise the first remainder $g$ is nonzero and $|g|\le uU(r_1)$. Each later nonzero tail input is at most half the magnitude of the preceding nonzero one, starting with $g$, by divisibility. Thus
+
+\eq{|r_2|\le(1+u)^2(1+1/2+1/4)|g|<2uU(r_1).}
+A final zero head has zero remainder, so zero padding also works. Only the error-free identities were needed. In particular no unproved size ordering for a shortened sum is implicit here.
+
+\minor{Eliminating the ordinary cases}
+For $G=2$, either $T=0$ or one of $c_C,c_Z$ is at most 1 by the grid result and the output binade. In either case $|P-R|/u^3\le14$. Yet $P\ge(3/2)(1-u)(1-2u)$, giving $(10-s)P>14$ even at $u=1/64$.
+
+Suppose $G=1$. If either of $|C|,|Z|$ is below $u^2$, its error costs at most $1/2$. If the other reaches $4u^2$, then $|j|\ge3u^2$ and $|T|\le u^3$. Otherwise the other costs at most 2. Both cases give a total at most $9.5-2u$. When both reach $u^2$, $T=0$ and the same estimate holds if $c_C\le1$, $c_D\le1$ or $c_Z\le2$. Since
+
+\eq{(10-s)P\ge(10-s)(1-u/2)(1-2u)\ge10-s-25u>9.5-2u,}
+only $T=0$, $c_C>1$, $c_D>1$, $c_Z>2$ remains. Here $s+23u\le31/64$ gives the strict comparison.
+
+\newpage
+\heading{5.  Two incompatible midpoint conditions}
+Assume the remaining case violates the desired strict inequality. Then
+
+\eq{(10-s)P\le |P-R|/u^3\le10-2u,\qquad \Delta=10-(10-s)P.}
+Put $\alpha=X-1$, $\beta=Y-1$. We have $\alpha>0$, since $X=1$ would give $a=0$ and $c_Z=0$. Also $P\ge(1+\alpha-u)(1+\beta-2u)$ implies
+
+\eq{(\alpha+\beta)(1-2u)\le3u+(s-2u)/(10-s)<(1-2u)s/2.}
+For the strict step divide by $s$ and use $3s+1/(10-s)\le3/8+8/79<31/64$. Since $\alpha\ge2u$ we have $P\ge(1+u)(1-2u)$, and hence
+
+\eq{2u\le\Delta\le s+10u+20u^2<7s/3.}
+If $\beta>0$ then $P\ge1$ and $\Delta\le s$. Write $M_1=|m|/u$, $N=|n|/u^2$. Because the other losses cost at most 8, $|ln|/u^3\ge2-\Delta>1$. Thus $N>1$, $M_1\ge1$ by nonoverlap, and $|l|/u>1/2$. There is an integer $K\ge0$ such that
+
+\eq{|l|/u=1-Ku,\quad 2Ku\le\Delta,\qquad qM_1\ \mathrm{is\ even}.}
+\minor{What the first fused operation requires}
+The quantities $A,B$ have magnitudes at least $u/2$, so they and $d$ are multiples of $u^2$. In units of $u^3$, the exact input to $C$, up to sign and a multiple of 4, is $qM_1-KM_1$. Since $c_C>1$, its unscaled magnitude lies in $[2u^2,4u^2)$, with spacing $4u^3$ including the upper endpoint. Moreover $2-c_C\le\Delta-2Ku$ since the omitted product costs at most $2-2Ku$. Consequently for some integer $z$,
+
+\key{|qM_1-KM_1-(4z+2)|\le\Delta-2Ku.}
+\minor{What the addition requires}
+Since $c_Z>2$, $|D+a|\ge4u^2$. We have $|D|/u^2\le3+2\alpha$, as this cap is representable. Hence $|a|/u^2\ge1-2\alpha$. In particular $D$ and $a$ agree in sign. Also $D$ has the sign of $n$ because $XN>1$ and $|b|\le u^2$. These observations leave two possible binades for $X|m|$.
+
+\newpage
+\heading{6.  Excluding both binades}
+Write $I=\alpha/u$, an even positive integer. The magnitude of the exact product $lY$, in units of $u^2$, is
+
+\eq{q+\beta/u-K-K\beta,\qquad 0\le K\beta<1/4.}
+Indeed if $\beta>0$, then $Ku\le\Delta/2\le s/2$ and $\beta<s/2$. When $K$ is even the integer before subtracting $K\beta$ is an even representable grid point in these units. The magnitude stays between $u/2$ and $2u$ in the original scale, with mesh at least $u^2$. Thus $|B|/u^2=q+\beta/u-K$, and $b$ vanishes or has sign opposite to $l$.
+
+\minor{Case 1. The smaller binade}
+Suppose $XM_1<2$. Now $|a|\le u^2$, so $|D|\ge3u^2$. Rounding to at least $3u^2$ needs $XN+|b|/u^2\ge3-2u$. Since $XN\le(1+\alpha)(2-2u)$, we get $|b|/u^2\ge1-2\alpha>1/4$. This forces $K$ odd and $\beta>0$, so $\Delta\le s$.
+
+In $u^2$ units, $X|m|= (qM_1+IM_1)u^2$ has mesh 2 after scaling. Its distance to that mesh is at least $1-2\alpha$. Thus $IM_1$ lies within $2\alpha$ of an odd integer. Multiplying by odd $K$ puts $IKM_1$ within $2K\alpha$ of an odd integer. The boxed condition in Section 5 also puts it within $I(\Delta-2Ku)$ of an even integer. This is impossible because
+
+\eq{2K\alpha+I(\Delta-2Ku)=\alpha\Delta/u<1/2.}
+\minor{Case 2. The larger binade}
+Suppose $XM_1\ge2$. Set $\eta=2-M_1$. Then $2u\le\eta\le2\alpha$ and $0<I\eta<1/2$. In units of $u^2$ the exact magnitude is $qM_1+2I-I\eta$ on a binade of mesh 4. If $qM_1$ were divisible by 4 the distance would be below $1/2$. Hence $qM_1\equiv2\bmod 4$, $a$ has the sign of $m$ and $|a|/u^2=2-I\eta\le2-2\alpha$. An odd $K$ would put $qM_1-KM_1$ within $K\eta<7/6$ of a multiple of 4, impossible since $7/6+\Delta<2$.
+
+Thus $K$ is even. If $l,n$ agree in sign then $|Xn+b|/u^2\le(1+\alpha)(2-2u)<2+2\alpha-2u$. The point $2+2\alpha$ has predecessor distance $4u$, so $|D|/u^2<2+2\alpha$. This contradicts $|D+a|\ge4u^2$.
+
+Otherwise $A,B$ have opposite signs, since $a,m,n$ agree in sign. Both are multiples of $2u^2$, and $|A+B|<2u$ since $2u\le|A|\le(2+2\alpha)u$ and $u/2\le|B|<2u$. This sum is exact. Then $d=0$, $|lm|<2u^2$ and $c_C\le1$, the final contradiction.
+
+\newpage
+\heading{7.  A witness at every large precision}
+The starting point is equation (3) of [1]. The following extension chooses the product residues separately for even and odd precisions. For $p\ge16$ let $t$ now denote $2^{p/2}$ for even $p$ and $2^{(p+1)/2}$ for odd $p$. Write $h=t^2u$, so $h=1$ or $2$. Define
+
+\eq{I=3t,\quad J=3t/h+6,\quad K=t,\quad W=(3h-1)t,\quad V=h(3h-1).}
+\key{ X=1+Iu,\quad l=(1-Ku)u,\quad Y=1+Ju,\quad m=(2-Wu)u,\quad n=(2-26u)u^2. }
+We have $t\ge256$, $tu\le1/256$. All heads use even offsets, $l/u$ lies on the mesh $u$ below 1, and $m/u,n/u^2$ lie on the mesh $2u$ in $[1,2)$. The low word $l$ is strictly below $u$. Both triple inequalities hold strictly because $U(m)=u$, $m<2u$ and $n<2u^2$. At $p=53$ this is exactly the published input.
+
+\minor{Cross products and the first tie}
+Using $IWu=3V$ and $KJu=3+6tu$ gives
+
+\eq{Xm/u=2+(2I-W-3V)u,\qquad lY/u=1+(J-K-3-6tu)u.}
+The first lies in $[2,4)$, the second in $[1,2)$. Since $V=2$ or $10$, the first offset is 2 modulo 8. Its tie rounds down on the mesh $4u$. In the second, $J-K-3$ is odd, and subtracting $6tu$ in the offset puts it just below a midpoint on the mesh $2u$. Hence
+
+\eq{ A/u=2+(2I-W-3V-2)u,\qquad B/u=1+(J-K-4)u,}
+\eq{ a/u^2=2,\qquad b/u^2=1-6tu.}
+The offset of $(A+B)/u$ from 3 in steps of $u$ is $6t-6$ for $h=1$ and $3t/2-30$ for $h=2$. Both are 2 modulo 8. This is another tie down on mesh $4u$, so $d=2u^2$.
+
+\minor{Three losses of the same sign}
+In units of $u^2$, the exact input to $C$ is $4-(2K+W-V)u$. It is below 4 and above 2. The offset from 4 is 2 modulo 8 in steps of $u$, so the lower neighbor has even significand. This costs $+2u^3$ in exact minus computed order.
+
+\newpage
+\heading{8.  The error and the limiting coefficient}
+The exact input to $D$, divided by $u^2$, is $3-26u-78tu^2$. Since $0<78tu<1$, it is strictly below the midpoint $3-26u$ on the mesh $4u$ and rounds to $3-28u$. Adding $a$ now gives $5-28u$ in the same units. This midpoint on the mesh $8u$ rounds to $5-32u$, whose grid index is even. The last two losses are therefore $(2-78tu)u^3$ and $4u^3$.
+
+Both $C$ and $Z$ exceed $2u^2$. Section 3 makes truncation exact, independent of which zero tests succeed. This identifies the actual returned sum, without assuming a correctly rounded triple product.
+
+\key{(P-R)/u^3=(1-tu)(2-26u)+2+(2-78tu)+4=10-80tu-26u+26tu^2.}
+\minor{Taking the supremum}
+Write $w=tu$. Since $u\le w/256$ and $w\le1/256$, we have $1<P\le(1+3w+u)(1+3w+8u)<1+7w$. The last inequality follows by expanding and bounding the coefficient of $w$ by $6+9/256+16/256$. With $s=\sqrt{u}$ and $t^2u=h\le2$ we obtain, at every $p\ge16$,
+
+\eq{s\le10-E_p\le 10-(P-R)/(Pu^3)<151tu\le151\sqrt{2}\,s.}
+Indeed $10(P-1)<70tu$ and $26u<tu$. This proves the order of the gap on the entire sequence of precisions. The witness tends to 10 in the normalized ratio, so no smaller constant works uniformly. No fixed-precision maximum is asserted.
+
+\minor{Checks and limits}
+The accompanying integer programs replay the transforms, test the exact input constraints and compare with the irrational threshold by a sign check and squaring. A finite search samples only part of the unbounded exponent range. The estimates and the family computation above do not use experimental maxima.
+
+\minor{References and provenance}
+\smallnote{[1] N. Fabiano, J.-M. Muller, J. Picot. Algorithms for Triple-Word Arithmetic. IEEE Transactions on Computers 68(11), 1573--1583 (2019). DOI 10.1109/TC.2019.2918451. See Definitions 1--5, Algorithms 1--5 and 9--12, Theorem 8 and equation (3).}
+
+\smallnote{[2] Y. Yang. A note on the renormalization of floating-point expansions. Preprint, arXiv 2611.35409 (2026). This discusses the summation and renormalization building blocks. The grid and truncation arguments here are specific to the mixed product.}
+
+\smallnote{[3] T. Kouya. Performance evaluation of branch-free fused multiply-add algorithms for multi-component-type multiple-precision floating-point arithmetic. Preprint, arXiv 2607.11391 (2026). The operation sequences and error measures there differ from those of [1], Algorithm 11.}
+\end{document}

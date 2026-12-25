@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Please cite this research note and its checking programs."
+title: "A sharp error bound for the double-word by triple-word product"
+type: software
+version: "1.0.0"
+authors:
+  - name: "dIHlHIb"
+license:
+  - MIT
+  - CC-BY-4.0
+abstract: >-
+  The least relative-error coefficient uniform over all binary precisions
+  p >= 6 for the accurate double-word by triple-word product is 10 in units
+  of u cubed. The gap at fixed precision has order sqrt(u).
+  Heavy AI use. Two independent AI reviews re-derived the proof.
+  No human review and no journal review.
+keywords:
+  - floating-point arithmetic
+  - error analysis
+  - floating-point expansions
