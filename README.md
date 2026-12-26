@@ -2,6 +2,8 @@
 
 **dIHlHIb**
 
+**Lean status.** The main upper bound `abs(P - R) / abs(P) < (10 - sqrt(u)) u^3` is **not** proved in Lean for arbitrary inputs. Lean proves the lower half: the Section 7 family for every p ≥ 16, the rate of its approach to 10 and the fact that no constant below 10 is uniform. The upper bound is proved in Lean only from explicit size, compression and rounding hypotheses. See [Lean verification](#lean-verification).
+
 ## Question and answer
 
 How large can the relative error of Algorithm 11 in *Algorithms for Triple-Word
@@ -34,7 +36,8 @@ finite-precision estimate and the two-sided rate.
 The article omits the proof of Theorem 8. A public
 [Rocq development](https://github.com/thery/DoubleCover/tree/main/code/tttriple/threewords)
 states that it proves this same bound (file `ThreeProdDW.v`). No statement on
-sharpness was seen there. The proof in this package is not formally verified.
+sharpness was seen there. The proof of the upper bound in this package is not
+formally verified. The Lean part described below covers the lower bound.
 
 The [2026 renormalization note](https://arxiv.org/abs/2611.35409) by
 Yuanyuan Yang concerns related summation blocks. Work by Tomonori Kouya on
@@ -98,6 +101,10 @@ is `(4352, 49, 270336, -7808, -120)`, with units `2^-12` for the first
 two coordinates and `2^-18` for the last three. The Python check replays
 this case separately.
 
+## Lean verification
+
+Lean does not prove the main upper bound for arbitrary inputs. It proves that 10 is necessary. Run `sh check.sh` with Lean 4.19.0 and Std. Lean verifies the family for every p ≥ 16 in the exact-transform model, including compression, signed error and the approach to 10 for both parities. It proves that no rational constant below 10 is a uniform bound, the general five-loss identity, and the strict upper bound conditional on explicit size, compression and local rounding hypotheses. Deriving those hypotheses from Algorithm 11 for arbitrary inputs, and hence the upper bound and the full two-sided theorem on the supremum, remain outside the formal proof. See [STATUS.md](STATUS.md).
+
 ## Limits
 
 The arithmetic assumes unbounded binary exponents, round to nearest with
@@ -109,6 +116,7 @@ have no relative-error ratio. An unfused evaluation, the shorter Algorithm 12,
 subnormal range effects, overflow and alternative input conventions are
 outside the proof. No finite grid covers arbitrary exponent gaps. The
 programs test the mathematics without furnishing a formal verification.
+The Lean part covers the lower bound and only a conditional upper bound.
 
 ## Authorship and license
 
