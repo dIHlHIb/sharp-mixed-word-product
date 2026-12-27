@@ -2,7 +2,7 @@
 
 **dIHlHIb**
 
-**Lean status.** The main upper bound `abs(P - R) / abs(P) < (10 - sqrt(u)) u^3` is **not** proved in Lean for arbitrary inputs. Lean proves the lower half: the Section 7 family for every p ≥ 16, the rate of its approach to 10 and the fact that no constant below 10 is uniform. The upper bound is proved in Lean only from explicit size, compression and rounding hypotheses. See [Lean verification](#lean-verification).
+**Lean status.** [`Binary.main`](lean/Main.lean) proves the strict bound below for every p ≥ 6, admissible signed binary words and nonzero P in the expanded exact-transform model. The upper bound allows either nearest neighbor at ties. The matching examples at every p ≥ 16 require the even choice on the rounding cells described below. See [Lean verification](#lean-verification).
 
 ## Question and answer
 
@@ -36,8 +36,7 @@ finite-precision estimate and the two-sided rate.
 The article omits the proof of Theorem 8. A public
 [Rocq development](https://github.com/thery/DoubleCover/tree/main/code/tttriple/threewords)
 states that it proves this same bound (file `ThreeProdDW.v`). No statement on
-sharpness was seen there. The proof of the upper bound in this package is not
-formally verified. The Lean part described below covers the lower bound.
+sharpness was seen there.
 
 The [2026 renormalization note](https://arxiv.org/abs/2611.35409) by
 Yuanyuan Yang concerns related summation blocks. Work by Tomonori Kouya on
@@ -103,7 +102,25 @@ this case separately.
 
 ## Lean verification
 
-Lean does not prove the main upper bound for arbitrary inputs. It proves that 10 is necessary. Run `sh check.sh` with Lean 4.19.0 and Std. Lean verifies the family for every p ≥ 16 in the exact-transform model, including compression, signed error and the approach to 10 for both parities. It proves that no rational constant below 10 is a uniform bound, the general five-loss identity, and the strict upper bound conditional on explicit size, compression and local rounding hypotheses. Deriving those hypotheses from Algorithm 11 for arbitrary inputs, and hence the upper bound and the full two-sided theorem on the supremum, remain outside the formal proof. See [STATUS.md](STATUS.md).
+The pointwise proof now derives the paper's size, compression, grid and
+rounding estimates from the inputs. Lean uses integer coordinates in a
+binary unit for each operand, with no bound on the exponent gaps. The head
+of the double word must be a nearest word to its sum. The triple obeys the
+strict spacing and zero rules in [Limits](#limits). The operation sequence
+uses one nearest-rounding function, the two fused operations and
+`S(a,b) = (h, a+b−h)` with `h = F(a+b)`. Both sum and product residuals are
+representable. The elementary implementation of S remains outside Lean.
+
+For each p ≥ 16, `Binary.everyPrecision` gives an admissible execution
+with the matching rate for every nearest function satisfying `EvenCells`.
+This condition prescribes the even midpoint choice on the positive cells
+specified in [Cells.lean](lean/Cells.lean).
+`Binary.least` gives a violation for each rational coefficient below 10.
+Lean gives the pointwise and witness inequalities for the rate. That ordinary round-to-nearest-even satisfies `EvenCells`, and the passage to a real supremum, are paper arguments.
+
+Run `sh check.sh` with Python 3 and Lean 4.19.0 (core and Std). Use `lean`
+on PATH or set `LEAN` to the executable. See [STATUS.md](STATUS.md) for
+the precise hypotheses, axiom reports and three negative tests.
 
 ## Limits
 
@@ -116,12 +133,14 @@ have no relative-error ratio. An unfused evaluation, the shorter Algorithm 12,
 subnormal range effects, overflow and alternative input conventions are
 outside the proof. No finite grid covers arbitrary exponent gaps. The
 programs test the mathematics without furnishing a formal verification.
-The Lean part covers the lower bound and only a conditional upper bound.
+Lean excludes P = 0 from the bound and does not verify the separate
+zero-product claim or output nonoverlap.
 
 ## Authorship and license
 
-This work used AI heavily. It has had two independent AI reviews that
-re-derived the proof. The first also rewrote the text and the programs.
-There has been no human review and no journal review. The programs are under the MIT
+This work was written with heavy use of AI systems. Two independent AI
+reviews re-derived the original paper proof. The first also rewrote the text
+and the programs. Both reviews predate the new Lean work.
+An independent AI reader compared the added Lean statements with the text. No human expert or journal has reviewed this work. The programs are under the MIT
 License and the text is under CC BY 4.0. See [LICENSE](LICENSE) and
 [CITATION.cff](CITATION.cff).

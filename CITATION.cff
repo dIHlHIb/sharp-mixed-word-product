@@ -12,7 +12,8 @@ abstract: >-
   The least relative-error coefficient uniform over all binary precisions
   p >= 6 for the accurate double-word by triple-word product is 10 in units
   of u cubed. The gap at fixed precision has order sqrt(u).
-  Heavy AI use. Two independent AI reviews re-derived the proof.
+  Heavy AI use. Two independent AI reviews re-derived the original paper proof
+  before the new Lean work.
   No human review and no journal review.
 keywords:
   - floating-point arithmetic
